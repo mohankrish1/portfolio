@@ -16,41 +16,32 @@ const navLink = document.querySelectorAll('.nav-link')
 
 function linkAction(){
     const navMenu = document.getElementById('nav-menu')
-    // When we click on each nav__link, we remove the show-menu class
     navMenu.classList.remove('show')
 }
-navLink.forEach(n => n.addEventListener('click', linkAction))
 
-/*==================== SCROLL SECTIONS ACTIVE LINK ====================*/
-const sections = document.querySelectorAll('section[id]')
+/*==================== TAB NAVIGATION ====================*/
+const sections = document.querySelectorAll('.tab-section')
 
-function scrollActive(){
-    const scrollY = window.pageYOffset
+function activateSection(targetId){
+    sections.forEach(section =>{
+        section.classList.toggle('active', section.id === targetId)
+    })
 
-    sections.forEach(current =>{
-        const sectionHeight = current.offsetHeight
-        const sectionTop = current.offsetTop - 50;
-        sectionId = current.getAttribute('id')
-
-        if(scrollY > sectionTop && scrollY <= sectionTop + sectionHeight){
-            document.querySelector('.nav__menu a[href*=' + sectionId + ']').classList.add('active')
-        }else{
-            document.querySelector('.nav__menu a[href*=' + sectionId + ']').classList.remove('active')
-        }
+    navLink.forEach(link =>{
+        link.classList.toggle('active', link.dataset.target === targetId)
     })
 }
-window.addEventListener('scroll', scrollActive)
 
-/*===== SCROLL REVEAL ANIMATION =====*/
-const sr = ScrollReveal({
-    origin: 'top',
-    distance: '60px',
-    duration: 2000,
-    delay: 200,
-//     reset: true
-});
+navLink.forEach(link =>{
+    const hash = link.getAttribute('href')
+    if(!hash || !hash.startsWith('#')) return
+    const targetId = hash.replace('#','')
+    link.dataset.target = targetId
+    link.addEventListener('click', (event)=>{
+        event.preventDefault()
+        activateSection(targetId)
+        linkAction()
+    })
+})
 
-sr.reveal('.home__data, .about__img, .skills__subtitle, .skills__text',{}); 
-sr.reveal('.home__img, .about__subtitle, .about__text, .skills__img',{delay: 400}); 
-sr.reveal('.home__social-icon',{ interval: 200}); 
-sr.reveal('.skills-card, .project-card, .contact__input, .stats_card, .contact_tag',{interval: 200}); 
+activateSection('home')
